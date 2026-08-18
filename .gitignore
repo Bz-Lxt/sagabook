@@ -8,3 +8,9 @@ docs/
 *.out
 dist/
 vendor/
+
+# 运行时数据与 SQLite 产物
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

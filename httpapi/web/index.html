@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>sagabook</title>
+<style>
+body{font-family:ui-sans-serif,system-ui;margin:0;background:#0b1220;color:#e5eefc}
+header{padding:20px 28px;background:#111b2e;border-bottom:1px solid #243044}
+main{padding:24px 28px;display:grid;gap:16px}
+card{display:block;background:#152238;border:1px solid #243044;border-radius:12px;padding:16px}
+a{color:#7dd3fc}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #243044;font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px}
+.ok{background:#0e3a23;color:#7ef7a1}
+.warn{background:#3a2f0e;color:#f3d36b}
+.error{background:#3a0e1c;color:#f3a3b5}
+code{background:#1b2a45;padding:2px 6px;border-radius:4px}
+</style></head>
+<body>
+<header><h1>sagabook 补偿事务编排 · 运维页</h1>
+<p style="color:#94a3b8">时钟 Asia/Shanghai · 持久化 SQLite + WAL · 端口见 docker-compose</p>
+</header>
+<main>
+<card><h2>健康</h2><p><a href="/health">GET /health</a> 返回 200。</p></card>
+<card><h2>Saga 集合</h2>
+<p><code>GET /v1/sagas</code> 列出全部；<code>GET /v1/sagas?recent=10</code> 最近 10 个；<code>POST /v1/sagas</code> 登记。</p>
+<p>登记示例：</p>
+<pre style="background:#1b2a45;padding:10px;border-radius:6px;overflow:auto"><code>{"title":"示例","steps":[
+  {"name":"s1","action":"incr","forward_in":"k1","comp_action":"decr","comp_in":"k1"},
+  {"name":"s2","action":"incr","forward_in":"k1","comp_action":"decr","comp_in":"k1"},
+  {"name":"s3","action":"fail"}
+]}</code></pre>
+</card>
+<card><h2>单条操作</h2>
+<p><code>GET /v1/sagas/{id}</code> 详情；<code>POST /v1/sagas/{id}/advance</code> 推进；<code>POST /v1/sagas/{id}/compensate</code> 补偿。</p>
+</card>
+<card><h2>观测</h2>
+<p><a href="/v1/stats">GET /v1/stats</a> · <a href="/v1/events">GET /v1/events</a> · <a href="/v1/history">GET /v1/history</a></p>
+</card>
+<card><h2>状态图例</h2>
+<p>
+<span class="badge ok">done 已完成</span>
+<span class="badge ok">running 执行中</span>
+<span class="badge warn">compensating 补偿中</span>
+<span class="badge warn">aborted 已回滚</span>
+<span class="badge error">failed 失败</span>
+</p>
+</card>
+</main>
+<script>
+fetch('/v1/sagas?recent=5').then(r=>r.json()).then(rows=>{
+  const host=document.createElement('card');
+  let h='<h2>最近 saga</h2>';
+  if(!rows||rows.length===0){h+='<p style="color:#94a3b8">暂无记录。</p>';}
+  else{h+='<table><tr><th>id</th><th>title</th><th>status</th><th>progress</th></tr>';
+    rows.forEach(x=>{h+=`<tr><td>${x.id.slice(0,8)}</td><td>${x.title}</td><td>${x.status}</td><td>${x.forward_done}/${x.total}</td></tr>`;});
+    h+='</table>';}
+  host.innerHTML=h;
+  document.querySelector('main').appendChild(host);
+}).catch(()=>{});
+</script>
+</body></html>

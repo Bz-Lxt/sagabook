@@ -1,0 +1,27 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: benzhi.Dockerfile
+    environment:
+      - TZ=Asia/Shanghai
+      - SAGABOOK_DIR=/data
+      - SAGABOOK_ADDR=:8080
+    ports:
+      - "18104:8080"
+    volumes:
+      - app-data:/data
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - go build -o /tmp/sagabook ./cmd/sagabook && /tmp/sagabook -addr :8080 -data /data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health HTTP/1.0\\r\\n\\r\\n\" >&3 && head -n1 <&3 | grep -q 200'"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+      start_period: 8s
+
+volumes:
+  app-data:
