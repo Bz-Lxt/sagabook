@@ -33,6 +33,13 @@ func (b *Builtin) Register(r *Registry) {
 	r.MustRegister("append", b.Append)
 	r.MustRegister("truncate", b.Truncate)
 	r.MustRegister("constant", b.Constant)
+	r.MustRegister("set", b.Set)
+	r.MustRegister("add", b.Add)
+	r.MustRegister("multiply", b.Multiply)
+	r.MustRegister("bounded_incr", b.BoundedIncr)
+	r.MustRegister("threshold", b.Threshold)
+	r.MustRegister("push", b.Push)
+	r.MustRegister("pop", b.Pop)
 }
 
 // Noop 原样返回输入，永远成功。

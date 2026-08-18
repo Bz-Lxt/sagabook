@@ -58,7 +58,7 @@ PRAGMA busy_timeout=5000;
 // MetaKey 是已知的 meta 键名。
 const (
 	MetaKeyCheckpoint = "checkpoint"
-	MetaKeyBootSeq   = "boot_seq"
-	MetaKeyVersion   = "schema_version"
-	MetaKeyOpenedAt  = "opened_at"
+	MetaKeyBootSeq    = "boot_seq"
+	MetaKeyVersion    = "schema_version"
+	MetaKeyOpenedAt   = "opened_at"
 )

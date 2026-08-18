@@ -1,13 +1,27 @@
 package engine
 
 import (
+	"context"
+
 	"github.com/Bz-Lxt/sagabook/event"
 	"github.com/Bz-Lxt/sagabook/metric"
 )
 
 // Stats 返回计数器快照与库行数摘要，供运维页使用。
-func (c *Coordinator) Stats(ctx interface{ Done() <-chan struct{} }) map[string]int64 {
-	out := c.metric.Snapshot()
+// 计数器来自内存计量；库行数来自 SQLite，二者合并成一个 map。
+func (c *Coordinator) Stats(ctx context.Context) map[string]any {
+	out := map[string]any{}
+	for k, v := range c.metric.Snapshot() {
+		out[k] = v
+	}
+	if db, err := c.db.Stats(ctx); err == nil {
+		for k, v := range db {
+			out[k] = v
+		}
+	}
+	out["active"] = c.gauge.Value()
+	out["quota_used"] = c.quota.Used()
+	out["quota_limit"] = c.quota.Limit()
 	return out
 }
 
@@ -19,8 +33,8 @@ func (c *Coordinator) MetricSnapshot() map[string]int64 {
 // Gauges 返回当前内存中的计量值。
 func (c *Coordinator) Gauges() map[string]int64 {
 	return map[string]int64{
-		"active":     c.gauge.Value(),
-		"quota_used": int64(c.quota.Used()),
+		"active":      c.gauge.Value(),
+		"quota_used":  int64(c.quota.Used()),
 		"quota_limit": int64(c.quota.Limit()),
 	}
 }

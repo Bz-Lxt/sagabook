@@ -66,3 +66,66 @@ func TestPercent(t *testing.T) {
 		t.Fatal("percent zero denom")
 	}
 }
+
+func TestWindow(t *testing.T) {
+	w := NewWindow(3)
+	w.Push(1)
+	w.Push(2)
+	w.Push(3)
+	w.Push(4) // 淘汰 1
+	vs := w.Values()
+	if len(vs) != 3 || vs[0] != 2 || vs[2] != 4 {
+		t.Fatalf("values=%v", vs)
+	}
+	if w.Sum() != 9 {
+		t.Fatalf("sum=%d", w.Sum())
+	}
+	if w.Min() != 2 || w.Max() != 4 {
+		t.Fatalf("min=%d max=%d", w.Min(), w.Max())
+	}
+}
+
+func TestSuccessRate(t *testing.T) {
+	r := NewSuccessRate(8)
+	r.Observe(true)
+	r.Observe(false)
+	r.Observe(true)
+	if r.Count() != 3 {
+		t.Fatalf("count=%d", r.Count())
+	}
+	if got := r.Rate(); got < 0.66 || got > 0.67 {
+		t.Fatalf("rate=%v want ~0.667", got)
+	}
+}
+
+func TestHistogram(t *testing.T) {
+	h := NewHistogram([]int64{1, 10, 100})
+	h.Observe(0)   // 桶0 (<=1)
+	h.Observe(5)   // 桶1
+	h.Observe(50)  // 桶2
+	h.Observe(500) // 桶3 (溢出)
+	bs := h.Buckets()
+	if len(bs) != 4 || bs[3].Count != 1 {
+		t.Fatalf("buckets=%+v", bs)
+	}
+	if h.Total() != 4 {
+		t.Fatalf("total=%d", h.Total())
+	}
+	p := h.Percentile(50)
+	if p < 0 {
+		t.Fatalf("p50=%d", p)
+	}
+}
+
+func TestHistogramMerge(t *testing.T) {
+	a := NewHistogram([]int64{1, 10})
+	a.Observe(0)
+	a.Observe(5)
+	b := NewHistogram([]int64{1, 10})
+	b.Observe(5)
+	b.Observe(50)
+	m := a.Merge(b)
+	if m.Total() != 4 {
+		t.Fatalf("merged total=%d", m.Total())
+	}
+}

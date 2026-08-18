@@ -1,6 +1,9 @@
 package textutil
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestClip(t *testing.T) {
 	if Clip("  hello  ", 3) != "hel" {
@@ -75,5 +78,41 @@ func TestPartition(t *testing.T) {
 func TestLimitRunes(t *testing.T) {
 	if LimitRunes("abcde", 3) != "abc…" {
 		t.Fatalf("limitrunes=%s", LimitRunes("abcde", 3))
+	}
+}
+
+func TestTableRender(t *testing.T) {
+	tbl := NewTable(
+		Column{Title: "id", Align: AlignRight},
+		Column{Title: "name", Align: AlignLeft},
+	)
+	tbl.AddRow([]string{"1", "alice"})
+	tbl.AddRow([]string{"200", "bob"})
+	out := tbl.Render()
+	if !strings.Contains(out, "alice") || !strings.Contains(out, "200") {
+		t.Fatalf("table render missing content: %q", out)
+	}
+}
+
+func TestAsciiLinesAndBox(t *testing.T) {
+	lines := AsciiLines("a\nbb", 3)
+	if len(lines) != 2 || len(lines[0]) != 3 {
+		t.Fatalf("asciilines=%v", lines)
+	}
+	boxed := Box("hi")
+	if !strings.Contains(boxed, "hi") || !strings.Contains(boxed, "+") {
+		t.Fatalf("box=%q", boxed)
+	}
+}
+
+func TestSnakeAndTitleCase(t *testing.T) {
+	if SnakeCase("SagaBookTitle") != "saga_book_title" {
+		t.Fatalf("snake=%s", SnakeCase("SagaBookTitle"))
+	}
+	if TitleCase("saga_book_title") != "SagaBookTitle" {
+		t.Fatalf("title=%s", TitleCase("saga_book_title"))
+	}
+	if TitleCase("foo-bar baz") != "FooBarBaz" {
+		t.Fatalf("title2=%s", TitleCase("foo-bar baz"))
 	}
 }

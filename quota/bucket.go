@@ -4,10 +4,10 @@ import "sync"
 
 // Bucket 是一个简单的令牌桶，按容量限制瞬时请求速率。
 type Bucket struct {
-	mu      sync.Mutex
-	tokens  int
-	cap     int
-	refill  int
+	mu     sync.Mutex
+	tokens int
+	cap    int
+	refill int
 }
 
 // NewBucket 构造一个容量为 cap、每次补充 refill 个令牌的桶。

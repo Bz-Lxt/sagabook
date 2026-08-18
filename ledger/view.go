@@ -2,11 +2,11 @@ package ledger
 
 // View 是账本的一个聚合视图。
 type View struct {
-	Total    int
-	ByKind   map[string]int
-	BySaga   map[string]int
-	FirstAt  string
-	LastAt   string
+	Total   int
+	ByKind  map[string]int
+	BySaga  map[string]int
+	FirstAt string
+	LastAt  string
 }
 
 // Summarize 把记录列表压缩成一个视图。

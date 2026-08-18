@@ -75,8 +75,8 @@ func TestBeginAdvanceCompensateHTTP(t *testing.T) {
 	if id == "" {
 		t.Fatal("empty id")
 	}
-	_ = doAdvance(s, id)  // s1 ok
-	_ = doAdvance(s, id)  // s2 fail -> 500
+	_ = doAdvance(s, id) // s1 ok
+	_ = doAdvance(s, id) // s2 fail -> 500
 	snap := getOne(s, id)
 	if snap.Status != types.StatusCompensating {
 		t.Fatalf("status=%s want compensating", snap.Status)

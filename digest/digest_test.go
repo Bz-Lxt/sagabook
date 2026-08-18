@@ -88,3 +88,49 @@ func TestFingerprint(t *testing.T) {
 		t.Fatalf("fingerprint len=%d want 12", len(fp))
 	}
 }
+
+func TestCanonical(t *testing.T) {
+	if Canonical("  A\tB  C ") != "a b c" {
+		t.Fatalf("canonical=%q", Canonical("  A\tB  C "))
+	}
+	if Canonical("") != "" {
+		t.Fatal("empty canonical")
+	}
+}
+
+func TestCheckDigitRoundtrip(t *testing.T) {
+	s := "abc123"
+	c := AppendCheck(s)
+	if !VerifyCheck(c) {
+		t.Fatalf("verify failed for %s", c)
+	}
+	// 篡改一位后应校验失败
+	tampered := c[:len(c)-2] + "0" + string(c[len(c)-1])
+	if VerifyCheck(tampered) {
+		t.Fatal("tampered should fail verify")
+	}
+	if VerifyCheck("a") {
+		t.Fatal("too short should fail")
+	}
+}
+
+func TestDistanceAndPrefix(t *testing.T) {
+	if Distance("abc", "abd") != 1 {
+		t.Fatal("distance")
+	}
+	if Distance("ab", "abc") != -1 {
+		t.Fatal("unequal length distance")
+	}
+	if PrefixMatch("abcdef", "abxyz") != 2 {
+		t.Fatal("prefix match")
+	}
+}
+
+func TestMask(t *testing.T) {
+	if Mask("abcdef", 2) != "ab**ef" {
+		t.Fatalf("mask=%s", Mask("abcdef", 2))
+	}
+	if Mask("ab", 2) != "**" {
+		t.Fatalf("short mask=%s", Mask("ab", 2))
+	}
+}

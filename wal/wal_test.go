@@ -143,3 +143,67 @@ func TestCheckFramesAndCountByOp(t *testing.T) {
 		t.Fatalf("ops len=%d want 2", len(Ops(recs)))
 	}
 }
+
+func TestAnalyzeHealthy(t *testing.T) {
+	recs := []Record{
+		{Op: "begin", Seq: 1, Body: []byte(`{"a":1}`)},
+		{Op: "advance", Seq: 2, Body: []byte(`{"b":2}`)},
+	}
+	r := Analyze(recs)
+	if !r.Healthy || r.Total != 2 || r.FirstSeq != 1 || r.LastSeq != 2 {
+		t.Fatalf("report=%+v", r)
+	}
+	if r.BodyBytes != 14 {
+		t.Fatalf("body bytes=%d", r.BodyBytes)
+	}
+	if r.SummaryLine() == "" {
+		t.Fatal("summary line empty")
+	}
+	if r.CompactSummary()["total"].(int) != 2 {
+		t.Fatal("compact summary total")
+	}
+}
+
+func TestAnalyzeGapsAndDup(t *testing.T) {
+	recs := []Record{
+		{Op: "begin", Seq: 1},
+		{Op: "advance", Seq: 1}, // 重复
+		{Op: "advance", Seq: 3}, // 缺 2
+	}
+	r := Analyze(recs)
+	if r.Gaps != 1 || r.Duplicates != 1 {
+		t.Fatalf("gaps=%d dups=%d", r.Gaps, r.Duplicates)
+	}
+	if r.Healthy {
+		t.Fatal("should be unhealthy")
+	}
+	if len(r.DuplicateAt) != 1 || r.DuplicateAt[0] != 1 {
+		t.Fatalf("duplicate at=%v", r.DuplicateAt)
+	}
+	if len(r.GapBefore) != 1 || r.GapBefore[0] != 2 {
+		t.Fatalf("gap before=%v", r.GapBefore)
+	}
+}
+
+func TestDiffCommon(t *testing.T) {
+	a := []Record{{Seq: 1}, {Seq: 2}, {Seq: 3}}
+	b := []Record{{Seq: 2}, {Seq: 3}, {Seq: 4}}
+	if d := Diff(a, b); len(d) != 1 || d[0] != 1 {
+		t.Fatalf("diff=%v", d)
+	}
+	if c := Common(a, b); len(c) != 2 || c[0] != 2 {
+		t.Fatalf("common=%v", c)
+	}
+}
+
+func TestPayloadHash(t *testing.T) {
+	x := Record{Op: "begin", Seq: 1, Body: []byte(`x`)}
+	y := Record{Op: "begin", Seq: 1, Body: []byte(`x`)}
+	z := Record{Op: "begin", Seq: 1, Body: []byte(`y`)}
+	if !MatchPayload(x, y) {
+		t.Fatal("identical should match")
+	}
+	if MatchPayload(x, z) {
+		t.Fatal("different body should not match")
+	}
+}

@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
-	"sync"
 
 	"github.com/Bz-Lxt/sagabook/clock"
 
@@ -13,8 +12,9 @@ import (
 )
 
 // DB 是 SQLite 的薄封装，承担 saga 的持久化与可查询视图。
+// 并发安全由 sqlDB.SetMaxOpenConns(1) 在驱动层串行化保证，
+// 因此不需要额外的互斥锁。
 type DB struct {
-	mu    sync.Mutex
 	sql   *sql.DB
 	clock clock.Clock
 	path  string

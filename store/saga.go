@@ -59,9 +59,9 @@ func (db *DB) PutSaga(ctx context.Context, snap types.Snapshot) error {
 // GetSaga 读取一个 saga 的完整快照（含每步状态）；不存在返回 ErrNotFound。
 func (db *DB) GetSaga(ctx context.Context, id string) (types.Snapshot, error) {
 	var (
-		snap       types.Snapshot
-		stepCount  int
-		lastError  string
+		snap      types.Snapshot
+		stepCount int
+		lastError string
 	)
 	row := db.sql.QueryRowContext(ctx, `SELECT id,title,status,step_count,cursor,comp_cursor,created,updated,last_error
 		FROM sagas WHERE id=?`, id)

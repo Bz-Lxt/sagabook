@@ -108,7 +108,7 @@ func entryOf(op string, snap types.Snapshot, note string) ledger.Entry {
 	return ledger.Entry{
 		Kind:    op,
 		SagaID:  snap.ID,
-		StepIdx:  snap.Cursor,
+		StepIdx: snap.Cursor,
 		Note:    note,
 		Stamp:   snap.Updated,
 	}

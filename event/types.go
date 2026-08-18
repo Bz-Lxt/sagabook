@@ -2,23 +2,23 @@ package event
 
 // 事件类别常量。
 const (
-	KindBegin       = "begin"
-	KindAdvance     = "advance"
-	KindCompensate  = "compensate"
-	KindComplete    = "complete"
-	KindAbort       = "abort"
-	KindRecover     = "recover"
-	KindCompFailed  = "comp_failed"
-	KindStepFailed  = "step_failed"
+	KindBegin      = "begin"
+	KindAdvance    = "advance"
+	KindCompensate = "compensate"
+	KindComplete   = "complete"
+	KindAbort      = "abort"
+	KindRecover    = "recover"
+	KindCompFailed = "comp_failed"
+	KindStepFailed = "step_failed"
 )
 
 // Event 描述一次领域事件。
 type Event struct {
-	Kind   string `json:"kind"`
-	ID     string `json:"id"`
-	Step   int    `json:"step,omitempty"`
-	Note   string `json:"note,omitempty"`
-	Stamp  string `json:"stamp,omitempty"`
+	Kind  string `json:"kind"`
+	ID    string `json:"id"`
+	Step  int    `json:"step,omitempty"`
+	Note  string `json:"note,omitempty"`
+	Stamp string `json:"stamp,omitempty"`
 }
 
 // IsTerminal 报告事件是否描述一个终态转换。

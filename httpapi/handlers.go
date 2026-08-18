@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/Bz-Lxt/sagabook/types"
 )
@@ -141,6 +140,3 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, s.coord.Events())
 }
-
-// _ 保证未直接使用的导入在简化后仍被保留（占位）。
-var _ = time.Second

@@ -22,8 +22,8 @@ func Percent(ok, all int64) int {
 
 // Rate 记录一次成功与总次数，便于计算成功率。
 type Rate struct {
-	OK   int64
-	All  int64
+	OK  int64
+	All int64
 }
 
 // Success 把一次成功与否并入。
